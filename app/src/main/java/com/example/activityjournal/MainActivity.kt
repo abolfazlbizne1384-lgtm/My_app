@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ReminderReceiver.createChannel(this)
+        initializeReminderDefaults()
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -29,6 +30,33 @@ class MainActivity : Activity() {
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
         askNotificationPermissionIfNeeded()
+    }
+
+    private fun initializeReminderDefaults() {
+        val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
+        if (!prefs.getBoolean("initialized", false)) {
+            prefs.edit()
+                .putBoolean("initialized", true)
+                .putBoolean("enabled", true)
+                .putInt("hour", 21)
+                .putInt("minute", 0)
+                .apply()
+        }
+        if (prefs.getBoolean("enabled", false)) {
+            ReminderScheduler.schedule(this, prefs.getInt("hour", 21), prefs.getInt("minute", 0))
+        }
+        val pending = prefs.getInt("pending_count", -1)
+        if (pending >= 0) ReminderReceiver.updateStatusNotification(this, pending)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) {
+            val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
+            val pending = prefs.getInt("pending_count", -1)
+            if (pending >= 0) ReminderReceiver.updateStatusNotification(this, pending)
+            webView.evaluateJavascript("if(window.refreshReminderStatus)window.refreshReminderStatus();", null)
+        }
     }
 
     private fun askNotificationPermissionIfNeeded() {
@@ -42,6 +70,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openReminderSettings() {
             runOnUiThread { showReminderOptions() }
+        }
+
+        @JavascriptInterface
+        fun getReminderStatus(): String {
+            val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
+            if (!prefs.getBoolean("enabled", false)) return "خاموش"
+            val hour = prefs.getInt("hour", 21)
+            val minute = prefs.getInt("minute", 0)
+            return "فعال · هر روز ساعت %02d:%02d".format(hour, minute)
         }
 
         @JavascriptInterface
@@ -75,6 +112,7 @@ class MainActivity : Activity() {
                         askNotificationPermissionIfNeeded()
                     }, hour, minute, true).show()
                 }
+                webView.evaluateJavascript("if(window.refreshReminderStatus)window.refreshReminderStatus();", null)
             }
             .setNegativeButton("بستن", null)
             .show()
