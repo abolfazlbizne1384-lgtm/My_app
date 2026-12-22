@@ -31,8 +31,10 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .setContentTitle("ژورنال فعالیت‌ها")
             .setContentText(body)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
+            .setOngoing(true)
+            .setAutoCancel(false)
             .build()
         try {
             NotificationManagerCompat.from(context).notify(4102, notification)
