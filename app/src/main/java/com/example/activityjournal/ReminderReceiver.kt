@@ -2,10 +2,10 @@ package com.example.activityjournal
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.app.PendingIntent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,42 +15,68 @@ class ReminderReceiver : BroadcastReceiver() {
         createChannel(context)
         val prefs = context.getSharedPreferences("reminder", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("enabled", false)) return
-
+        val pending = prefs.getInt("pending_count", -1)
+        val body = when {
+            pending == 0 -> "آفرین؛ همه فعالیت‌های امروز ثبت شده‌اند."
+            pending > 0 -> "$pending فعالیت هنوز برای امروز ثبت نشده."
+            else -> "اگر فرصتی داشتی، فعالیت‌های امروزت رو ثبت کن."
+        }
         val openAppIntent = Intent(context, MainActivity::class.java)
         val contentIntent = PendingIntent.getActivity(
             context, 4103, openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, REMINDER_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(contentIntent)
             .setContentTitle("ژورنال فعالیت‌ها")
-            .setContentText("اگر فرصتی داشتی، فعالیت‌های امروزت رو ثبت کن.")
+            .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
-
         try {
             NotificationManagerCompat.from(context).notify(4102, notification)
         } catch (_: SecurityException) { }
-
-        ReminderScheduler.schedule(
-            context,
-            prefs.getInt("hour", 21),
-            prefs.getInt("minute", 0)
-        )
+        ReminderScheduler.schedule(context, prefs.getInt("hour", 21), prefs.getInt("minute", 0))
     }
 
     companion object {
-        const val CHANNEL_ID = "daily_activity_reminder"
+        const val REMINDER_CHANNEL_ID = "daily_activity_reminder"
+        const val STATUS_CHANNEL_ID = "activity_journal_status"
+
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 manager.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "یادآوری فعالیت‌ها", NotificationManager.IMPORTANCE_DEFAULT)
+                    NotificationChannel(REMINDER_CHANNEL_ID, "یادآوری فعالیت‌ها", NotificationManager.IMPORTANCE_DEFAULT)
+                )
+                manager.createNotificationChannel(
+                    NotificationChannel(STATUS_CHANNEL_ID, "وضعیت ژورنال", NotificationManager.IMPORTANCE_LOW)
                 )
             }
+        }
+
+        fun updateStatusNotification(context: Context, pending: Int) {
+            createChannel(context)
+            val openAppIntent = Intent(context, MainActivity::class.java)
+            val contentIntent = PendingIntent.getActivity(
+                context, 4104, openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val text = if (pending == 0) "همه فعالیت‌های امروز ثبت شده‌اند"
+                       else "$pending فعالیت برای امروز باقی مانده"
+            val notification = NotificationCompat.Builder(context, STATUS_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_menu_today)
+                .setContentTitle("ژورنال فعالیت‌ها")
+                .setContentText(text)
+                .setContentIntent(contentIntent)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
+            try {
+                NotificationManagerCompat.from(context).notify(4101, notification)
+            } catch (_: SecurityException) { }
         }
     }
 }
