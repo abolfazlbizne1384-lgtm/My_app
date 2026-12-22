@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.TimePickerDialog
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -44,6 +43,14 @@ class MainActivity : Activity() {
         fun openReminderSettings() {
             runOnUiThread { showReminderOptions() }
         }
+
+        @JavascriptInterface
+        fun updatePendingCount(count: Int) {
+            val safeCount = count.coerceAtLeast(0)
+            getSharedPreferences("reminder", MODE_PRIVATE).edit()
+                .putInt("pending_count", safeCount).apply()
+            runOnUiThread { ReminderReceiver.updateStatusNotification(this@MainActivity, safeCount) }
+        }
     }
 
     private fun showReminderOptions() {
@@ -73,6 +80,7 @@ class MainActivity : Activity() {
             .show()
     }
 
+    @Deprecated("Deprecated in Android API; retained for backward compatibility")
     override fun onBackPressed() {
         if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
