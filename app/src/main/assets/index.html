@@ -1,123 +1,94 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
-<title>ژورنال فعالیت‌ها</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d"><title>ژورنال فعالیت‌ها</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1b2940;--line:#29384f;--text:#edf2f8;--muted:#9aabc0;--accent:#8db7ff;--green:#73d6a2;--red:#ff9b9b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px}
-main{max-width:680px;margin:auto;padding:18px 14px 40px}header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}
-h1{font-size:21px;margin:0 0 6px}.sub,.hint,.small{color:var(--muted);font-size:12px}
-button,input,select,textarea{font:inherit}button{border:0;border-radius:11px;padding:10px 13px;background:var(--panel2);color:var(--text);cursor:pointer}
-button.primary{background:var(--accent);color:#102039;font-weight:700}button.danger{color:var(--red)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:11px 0}
-.section-head,.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}h2{font-size:15px;margin:0}
-.datebar{margin:0}.date-label{font-weight:700;text-align:center;flex:1}
-.task{display:flex;align-items:center;gap:10px;padding:11px 1px;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task span{flex:1}
-input[type=checkbox]{appearance:none;width:22px;height:22px;border:1.5px solid #61748e;border-radius:7px;background:transparent;flex-shrink:0}
-input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}input[type=checkbox]:checked:after{content:"✓";display:block;color:#10251c;text-align:center;font-weight:bold;line-height:20px}
-input:not([type=checkbox]),select,textarea{min-width:0;background:#0d1727;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
-.addrow,.actions,.filters{display:flex;gap:8px;align-items:center;margin-top:10px}.addrow input{flex:1}.actions{flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel2);padding:12px;border-radius:12px}.stat b{font-size:21px;display:block;margin-bottom:4px}
-.chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border-radius:999px;padding:7px 10px;margin:3px;font-size:12px}.chip button{padding:0 2px;background:transparent;color:var(--red);font-size:17px}
-.empty{color:var(--muted);font-size:12px;padding:10px 0}.event{padding:10px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.event-top{display:flex;justify-content:space-between;gap:8px}
-.event-meta{color:var(--muted);font-size:11px;margin-top:5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}
-canvas{width:100%;height:230px;display:block;background:#101a2a;border-radius:12px;margin-top:12px}
-.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.legend span{font-size:11px;color:var(--muted);background:var(--panel2);padding:5px 8px;border-radius:8px}
-details summary{cursor:pointer;color:var(--accent);font-weight:700;list-style:none}details summary::-webkit-details-marker{display:none}
-footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
-</style>
-</head>
-<body><main>
-<header><div><h1>ژورنال فعالیت‌ها</h1><div class="sub">ثبت تجربه‌ها و دیدن روند پیشرفت</div></div><button id="todayBtn">امروز</button></header>
-<section class="card"><div class="datebar"><button id="prev">‹ روز قبل</button><div class="date-label" id="dateLabel"></div><button id="next">روز بعد ›</button></div><div class="hint" style="margin-top:9px">هر بار انجام فعالیت را جداگانه ثبت کن؛ مقدار و توضیح اختیاری‌اند.</div></section>
-<section class="card"><div class="section-head"><h2>فعالیت‌های امروز</h2><span class="small" id="dayCount"></span></div><div id="tasks"></div></section>
-<section class="card"><div class="section-head"><h2>ثبت انجام فعالیت</h2></div>
-<div class="formgrid"><div class="wide"><select id="activitySelect"></select></div><input id="amount" type="number" min="0" step="any" placeholder="مقدار (اختیاری)"><input id="unit" placeholder="واحد، مثلاً دقیقه"><textarea id="note" class="wide" rows="2" placeholder="توضیح کوتاه (اختیاری)"></textarea></div>
-<div class="actions"><button class="primary" id="logBtn">ثبت این نوبت</button><button id="addActivityBtn">فعالیت جدید</button></div>
-<div class="hint">مقدار ثبت‌شده در نمودار یا امتیاز دخالت ندارد؛ فقط تعداد روزهای انجام‌شده محاسبه می‌شود.</div></section>
-<section class="card"><div class="section-head"><h2>ثبت‌های این روز</h2><span class="small" id="eventCount"></span></div><div id="events"></div></section>
-<section class="card"><div class="section-head"><h2>نمودار عملکرد</h2><span class="small">مبنای نمودار: روزهای انجام‌شده</span></div>
-<div class="filters"><select id="period"><option value="day">روزانه</option><option value="week" selected>هفتگی</option><option value="month">ماهانه</option><option value="year">سالانه</option></select><select id="range"><option value="8">۸ بازه</option><option value="12" selected>۱۲ بازه</option><option value="24">۲۴ بازه</option></select></div>
-<div class="hint">برای مقایسه، فعالیت‌ها را انتخاب کن. حداکثر چهار مورد.</div><div id="compare"></div><canvas id="chart" width="620" height="230"></canvas><div class="legend" id="legend"></div>
-<div class="stats" style="margin-top:10px"><div class="stat"><b id="periodTotal">۰</b><span class="small">روزهای دارای انجام در بازه</span></div><div class="stat"><b id="periodRate">۰٪</b><span class="small">میانگین روزهای فعال</span></div></div>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#13151a;--panel2:#1b1e25;--line:#34302a;--gold:#e5b94f;--gold2:#a77b23;--text:#f4f0e7;--muted:#a9a49a;--green:#80c69b;--red:#e58b80}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#292116 0,#090a0d 55%);color:var(--text);font:14px Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:var(--panel2);color:var(--text);cursor:pointer}button:active{transform:scale(.98)}button.primary{background:linear-gradient(135deg,#f0cb69,#b88728);border-color:#d4a842;color:#17130a;font-weight:bold}button.danger{color:var(--red)}
+header{max-width:760px;margin:auto;padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:23px;margin:0 0 7px;color:var(--gold)}h2{font-size:16px;margin:0}.sub,.muted,.hint{color:var(--muted);font-size:12px;line-height:1.9}
+main{max-width:760px;margin:auto;padding:4px 14px 105px}.screen{display:none}.screen.active{display:block}.card{background:linear-gradient(145deg,#17191f,#111318);border:1px solid #393329;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 28px #0005}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px}.date-label{text-align:center;font-weight:bold;color:var(--gold);flex:1}
+.summary{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}.ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--pct),#393a3d 0);position:relative}.ring:before{content:"";position:absolute;inset:8px;background:#17191f;border-radius:50%}.ring b{position:relative;font-size:21px;color:var(--gold)}.summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:#202127;border:1px solid #393329;border-radius:13px;padding:12px}.mini b{display:block;font-size:20px;color:var(--gold);margin-bottom:5px}
+.task{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid #302d29}.task:last-child{border:0}.task-name{flex:1;font-weight:600}.task small{color:var(--muted)}.done-mark{width:25px;height:25px;border:1px solid #8e7440;border-radius:8px;display:grid;place-items:center;color:#111;background:#27231a}.done-mark.done{background:var(--gold);border-color:var(--gold)}
+input,select,textarea{width:100%;min-width:0;background:#0d0f13;border:1px solid #3b3832;border-radius:12px;padding:12px;color:var(--text)}textarea{resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.event{padding:12px 0;border-bottom:1px solid #302d29}.event:last-child{border:0}.eventtop{display:flex;justify-content:space-between;gap:8px}.eventmeta{font-size:11px;color:var(--muted);margin-top:5px}.empty{padding:15px 0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#202127;border:1px solid #393329;padding:13px;border-radius:14px}.stat b{display:block;color:var(--gold);font-size:22px;margin-bottom:4px}canvas{width:100%;height:220px;display:block;background:#0d1016;border:1px solid #28251f;border-radius:14px;margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{display:flex;align-items:center;gap:7px;background:#242329;border:1px solid #40382b;border-radius:99px;padding:7px 10px;font-size:12px}.chip input{width:auto;accent-color:var(--gold)}
+.activityrow{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #302d29}.activityrow span{flex:1}.activityrow small{color:var(--muted)}
+.settingrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #302d29}.settingrow:last-child{border:0}.settingrow b{display:block;margin-bottom:4px}.switch{accent-color:var(--gold);width:22px;height:22px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#0c0d10f2;backdrop-filter:blur(16px);border-top:1px solid #3b3326;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);max-width:760px;margin:auto}
+nav button{border:0;background:transparent;padding:8px 3px;color:#a8a39a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}nav button.active{color:var(--gold);background:#292216;border-radius:13px}nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#292216;border:1px solid var(--gold2);color:var(--text);padding:10px 16px;border-radius:12px;display:none;z-index:10}
+footer{text-align:center;color:#777166;font-size:11px;padding:18px}
+@media(min-width:650px){main{padding-left:22px;padding-right:22px}.card{padding:20px}}
+</style></head><body>
+<header><div><h1>ژورنال فعالیت‌ها</h1><div class="sub">هر روز، یک قدم رو به جلو</div></div><div style="color:var(--gold);font-size:25px">✦</div></header>
+<main>
+<section id="today" class="screen active">
+ <div class="card"><div class="datebar"><button id="prev">روز قبل ‹</button><div class="date-label" id="dateLabel"></div><button id="next">› روز بعد</button></div></div>
+ <div class="card"><div class="headrow"><h2>خلاصه امروز</h2><span class="muted" id="dayCount"></span></div><div class="summary"><div class="ring" id="ring"><b id="rate">۰٪</b></div><div class="summary-stats"><div class="mini"><b id="doneCount">۰</b><span class="muted">فعالیت انجام‌شده</span></div><div class="mini"><b id="allCount">۰</b><span class="muted">کل فعالیت‌ها</span></div></div></div></div>
+ <div class="card"><div class="headrow"><h2>فعالیت‌های امروز</h2><span class="muted">برای ثبت، فعالیت را انتخاب کن</span></div><div id="tasks"></div></div>
+ <div class="card"><div class="headrow"><h2>ثبت انجام فعالیت</h2><span class="muted">هر چند بار خواستی</span></div><div class="grid2"><select id="activitySelect" class="wide"></select><input id="amount" type="number" min="0" step="any" placeholder="مقدار (اختیاری)"><input id="unit" placeholder="واحد (اختیاری)"><textarea id="note" class="wide" rows="2" placeholder="توضیح کوتاه (اختیاری)"></textarea></div><div class="actions"><button class="primary" id="logBtn">＋ ثبت این نوبت</button></div></div>
+ <div class="card"><div class="headrow"><h2>ثبت‌های این روز</h2><span class="muted" id="eventCount"></span></div><div id="events"></div></div>
 </section>
-<section class="card"><details><summary>تنظیم فعالیت‌ها و پشتیبان‌گیری</summary><p class="hint">حذف فعالیت فقط آن را از فهرست آینده کنار می‌گذارد؛ ثبت‌های گذشته باقی می‌مانند.</p><div id="manageList"></div>
-<div class="actions"><button id="exportBtn">خروجی پشتیبان</button><button id="importBtn">بازیابی پشتیبان</button><input type="file" id="importFile" accept="application/json" hidden></div>
-<p class="hint">پشتیبان را در جای امنی نگه دار. اطلاعات برنامه روی همین دستگاه ذخیره می‌شود.</p></details></section>
-<section class="card"><div class="section-head"><h2>یادآوری روزانه</h2><span class="small">اختیاری</span></div><div class="hint">یادآوری در ساعت انتخابی ارسال می‌شود. در نسخه فعلی، اعلان تعداد فعالیت‌های باقی‌مانده را نشان می‌دهد.</div><div class="actions"><button class="primary" id="reminderSettings">تنظیم ساعت یادآوری</button></div></section>
-<footer>ژورنال فعالیت‌ها · داده‌های نسخه ۳</footer>
+<section id="stats" class="screen">
+ <div class="card"><div class="headrow"><h2>آمار و روند پیشرفت</h2></div><div class="chips" style="margin-bottom:12px"><select id="period" style="flex:1"><option value="day">روزانه</option><option value="week" selected>هفتگی</option><option value="month">ماهانه</option><option value="year">سالانه</option></select><select id="range" style="flex:1"><option value="8">۸ بازه</option><option value="12" selected>۱۲ بازه</option><option value="24">۲۴ بازه</option></select></div><div class="muted">فعالیت‌های موردنظر برای مقایسه را انتخاب کن (حداکثر ۴ مورد).</div><div id="compare" class="chips" style="margin-top:10px"></div><canvas id="chart" width="620" height="230"></canvas><div class="stats" style="margin-top:12px"><div class="stat"><b id="periodTotal">۰</b><span class="muted">روزهای دارای انجام</span></div><div class="stat"><b id="periodRate">۰٪</b><span class="muted">میانگین روزهای فعال</span></div></div></div>
+ <div class="card"><h2>برداشت از آمار</h2><p class="muted">نمودار تعداد روزهایی را نشان می‌دهد که هر فعالیت در آن انجام شده است؛ تعداد دفعات یا مقدار ثبت‌شده امتیاز اضافه ایجاد نمی‌کند.</p></div>
+</section>
+<section id="activities" class="screen">
+ <div class="card"><div class="headrow"><h2>مدیریت فعالیت‌ها</h2><button class="primary" id="addActivityBtn">＋ فعالیت جدید</button></div><div id="manageList"></div></div>
+ <div class="card"><h2>راهنما</h2><p class="muted">حذف یک فعالیت فقط آن را از فهرست آینده کنار می‌گذارد؛ سوابق قبلی آن در آمار و تاریخچه باقی می‌ماند.</p></div>
+</section>
+<section id="settings" class="screen">
+ <div class="card"><div class="headrow"><h2>یادآوری و اعلان‌ها</h2><span style="color:var(--gold)">◷</span></div><div class="settingrow"><div><b>یادآوری روزانه</b><div class="muted">در ساعت انتخابی، فعالیت‌های باقی‌مانده یادآوری می‌شوند.</div></div><button class="primary" id="reminderSettings">تنظیم ساعت</button></div><div class="settingrow"><div><b>وضعیت یادآوری</b><div class="muted" id="reminderStatus">تنظیم از طریق دکمه بالا</div></div></div></div>
+ <div class="card"><h2>پشتیبان‌گیری و بازیابی</h2><p class="muted">برای نگهداری سوابق، هر چند وقت یک‌بار خروجی پشتیبان بگیر.</p><div class="actions"><button id="exportBtn">ذخیره فایل پشتیبان</button><button id="importBtn">بازیابی اطلاعات</button><input type="file" id="importFile" accept="application/json" hidden></div></div>
+ <div class="card"><h2>درباره برنامه</h2><div class="settingrow"><span class="muted">نام برنامه</span><b>ژورنال فعالیت‌ها</b></div><div class="settingrow"><span class="muted">نسخه داده‌ها</span><b>۳</b></div><div class="settingrow"><span class="muted">ذخیره‌سازی</span><b>روی همین دستگاه</b></div></div>
+</section>
+<footer>ژورنال فعالیت‌ها · مشکی و طلایی</footer>
 </main>
+<nav>
+<button class="active" data-screen="today"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18m-13 5 2 2 5-5"/></svg>امروز</button>
+<button data-screen="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/></svg>آمار</button>
+<button data-screen="activities"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>فعالیت‌ها</button>
+<button data-screen="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4L5.5 15a8 8 0 0 1 0-1.9l-1.4-1.2 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.2a8 8 0 0 1 0 1.9z"/></svg>تنظیمات</button>
+</nav><div id="toast"></div>
 <script>
 'use strict';
-const KEY='activity_journal_v1', VERSION=3;
+const KEY='activity_journal_v1',VERSION=3;
 const fa=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const today=()=>iso(new Date()),uid=()=>('e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
 const defaultNames=['مطالعه کتاب البروکس','گوش دادن به پادکست انگلیسی','کد ۲۸','گیم زدن'];
 function fresh(){return {version:VERSION,activities:defaultNames.map(name=>({id:uid(),name,unit:''})),events:[]}}
 function valid(x){return !!x&&x.version===VERSION&&Array.isArray(x.activities)&&Array.isArray(x.events)&&x.activities.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string')&&x.events.every(e=>e&&typeof e.id==='string'&&typeof e.activityId==='string'&&typeof e.activityName==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.at==='string')}
-function migrateV2(old){
- const activities=[],seen=new Set(),events=[];
- const add=(a)=>{if(!a||typeof a.id!=='string'||typeof a.name!=='string')return;if(!seen.has(a.id)){seen.add(a.id);activities.push({id:a.id,name:a.name,unit:''})}};
- (Array.isArray(old.fixed)?old.fixed:[]).forEach(add);
- for(const d of Object.values(old.days||{})){(Array.isArray(d.fixed)?d.fixed:[]).forEach(add);(Array.isArray(d.extra)?d.extra:[]).forEach(a=>{if(a&&typeof a.name==='string'){const id='legacy-extra-'+a.name;if(!seen.has(id)){seen.add(id);activities.push({id,name:a.name,unit:''})}}})}
- for(const [date,d] of Object.entries(old.days||{})){
-  const fixed=Array.isArray(d.fixed)?d.fixed:[],done=Array.isArray(d.done)?d.done:[];
-  fixed.filter(a=>done.includes(a.id)).forEach(a=>events.push({id:uid(),activityId:a.id,activityName:a.name,date,at:date+'T12:00:00',amount:null,unit:'',note:'ثبت انتقال‌یافته از نسخه قبلی'}));
-  (Array.isArray(d.extra)?d.extra:[]).filter(a=>a&&a.done).forEach(a=>events.push({id:uid(),activityId:'legacy-extra-'+a.name,activityName:a.name,date,at:date+'T12:00:00',amount:null,unit:'',note:'ثبت انتقال‌یافته از نسخه قبلی'}));
- }
- if(!activities.length)return fresh();
- return {version:VERSION,activities,events};
-}
-let data;
-try{const old=JSON.parse(localStorage.getItem(KEY));data=!old?fresh():valid(old)?old:old.version===2?migrateV2(old):fresh()}catch(e){data=fresh()}
-let selected=today(), compared=data.activities.slice(0,2).map(a=>a.id);
-const dayEvents=date=>data.events.filter(e=>e.date===date);
-const doneIds=date=>new Set(dayEvents(date).map(e=>e.activityId));
-const byId=id=>data.activities.find(a=>a.id===id);
+function migrateV2(old){const activities=[],seen=new Set(),events=[];const add=a=>{if(a&&typeof a.id==='string'&&typeof a.name==='string'&&!seen.has(a.id)){seen.add(a.id);activities.push({id:a.id,name:a.name,unit:''})}};(Array.isArray(old.fixed)?old.fixed:[]).forEach(add);for(const d of Object.values(old.days||{})){(Array.isArray(d.fixed)?d.fixed:[]).forEach(add);(Array.isArray(d.extra)?d.extra:[]).forEach(a=>{if(a&&typeof a.name==='string'){const id='legacy-extra-'+a.name;if(!seen.has(id)){seen.add(id);activities.push({id,name:a.name,unit:''})}}})}for(const [date,d] of Object.entries(old.days||{})){const fixed=Array.isArray(d.fixed)?d.fixed:[],done=Array.isArray(d.done)?d.done:[];fixed.filter(a=>done.includes(a.id)).forEach(a=>events.push({id:uid(),activityId:a.id,activityName:a.name,date,at:date+'T12:00:00',amount:null,unit:'',note:'ثبت انتقال‌یافته از نسخه قبلی'}));(Array.isArray(d.extra)?d.extra:[]).filter(a=>a&&a.done).forEach(a=>events.push({id:uid(),activityId:'legacy-extra-'+a.name,activityName:a.name,date,at:date+'T12:00:00',amount:null,unit:'',note:'ثبت انتقال‌یافته از نسخه قبلی'}))}return activities.length?{version:VERSION,activities,events}:fresh()}
+let data;try{const old=JSON.parse(localStorage.getItem(KEY));data=!old?fresh():valid(old)?old:old.version===2?migrateV2(old):fresh()}catch(e){data=fresh()}
+let selected=today(),compared=data.activities.slice(0,2).map(a=>a.id);
+const dayEvents=date=>data.events.filter(e=>e.date===date),doneIds=date=>new Set(dayEvents(date).map(e=>e.activityId)),byId=id=>data.activities.find(a=>a.id===id);
+const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('fa-IR');
+function toast(t){const x=el('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));syncNative()}
 function syncNative(){try{const left=data.activities.filter(a=>!doneIds(today()).has(a.id)).length;if(window.AndroidBridge&&AndroidBridge.updatePendingCount)AndroidBridge.updatePendingCount(left)}catch(e){}}
-function node(tag,attrs={},value=''){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(value!=='' )n.textContent=value;return n}
-function render(){
- document.getElementById('dateLabel').textContent=fa.format(new Date(selected+'T12:00:00'));
- const done=doneIds(selected),tasks=document.getElementById('tasks');tasks.innerHTML='';
- data.activities.forEach(a=>{const count=dayEvents(selected).filter(e=>e.activityId===a.id).length,row=node('div',{class:'task'});row.append(node('span',{},a.name+(a.unit?' · '+a.unit:'')),node('span',{class:'small'},count?count.toLocaleString('fa-IR')+' ثبت':'انجام نشده'));tasks.append(row)});
- document.getElementById('dayCount').textContent=done.size.toLocaleString('fa-IR')+' فعالیت انجام‌شده';
- const select=document.getElementById('activitySelect');select.innerHTML='';data.activities.forEach(a=>select.append(node('option',{value:a.id},a.name)));
- if(!data.activities.length)select.append(node('option',{value:''},'ابتدا فعالیت اضافه کن'));
- const list=document.getElementById('events');list.innerHTML='';const ev=dayEvents(selected).slice().sort((a,b)=>b.at.localeCompare(a.at));
- document.getElementById('eventCount').textContent=ev.length.toLocaleString('fa-IR')+' ثبت';
- if(!ev.length)list.append(node('div',{class:'empty'},'هنوز ثبتی برای این روز وجود ندارد.'));
- ev.forEach(e=>{const row=node('div',{class:'event'}),top=node('div',{class:'event-top'});top.append(node('strong',{},e.activityName),node('button',{type:'button',class:'danger'},'حذف'));top.lastChild.onclick=()=>{if(confirm('این ثبت حذف شود؟')){data.events=data.events.filter(x=>x.id!==e.id);save();render()}};row.append(top);const bits=[];if(e.amount!==null&&e.amount!=='')bits.push(e.amount+(e.unit?' '+e.unit:''));if(e.note)bits.push(e.note);row.append(node('div',{class:'event-meta'},new Date(e.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+(bits.length?' · '+bits.join(' · '):'')));list.append(row)});
- const m=document.getElementById('manageList');m.innerHTML='';data.activities.forEach(a=>{const chip=node('span',{class:'chip'});chip.append(node('span',{},a.name));const del=node('button',{type:'button'},'×');del.onclick=()=>{if(confirm('فعالیت از فهرست حذف شود؟ ثبت‌های قبلی حفظ می‌شوند.')){data.activities=data.activities.filter(x=>x.id!==a.id);compared=compared.filter(x=>x!==a.id);save();render()}};chip.append(del);m.append(chip)});
- renderCompare();renderChart();syncNative();
-}
-function move(n){const d=new Date(selected+'T12:00:00');d.setDate(d.getDate()+n);selected=iso(d);render()}
-document.getElementById('prev').onclick=()=>move(-1);document.getElementById('next').onclick=()=>move(1);document.getElementById('todayBtn').onclick=()=>{selected=today();render()};
-document.getElementById('logBtn').onclick=()=>{const id=document.getElementById('activitySelect').value,a=byId(id);if(!a)return;const raw=document.getElementById('amount').value;data.events.push({id:uid(),activityId:a.id,activityName:a.name,date:selected,at:new Date().toISOString(),amount:raw===''?null:Number(raw),unit:document.getElementById('unit').value.trim()||a.unit||'',note:document.getElementById('note').value.trim()});document.getElementById('amount').value='';document.getElementById('note').value='';save();render()};
-document.getElementById('addActivityBtn').onclick=()=>{const name=prompt('نام فعالیت جدید؟');if(!name||!name.trim())return;const unit=prompt('واحد اصلی اختیاری؛ مثلاً دقیقه یا صفحه','')||'';const a={id:uid(),name:name.trim(),unit:unit.trim()};data.activities.push(a);compared.push(a.id);compared=compared.slice(-4);save();render();document.getElementById('activitySelect').value=a.id};
-function renderCompare(){const box=document.getElementById('compare');box.innerHTML='';data.activities.forEach(a=>{const label=node('label',{class:'chip'}),cb=node('input',{type:'checkbox'});cb.checked=compared.includes(a.id);cb.onchange=()=>{if(cb.checked){if(compared.length>=4){cb.checked=false;alert('حداکثر چهار فعالیت قابل مقایسه است.');return}compared.push(a.id)}else compared=compared.filter(x=>x!==a.id);renderChart()};label.append(cb,node('span',{},a.name));box.append(label)})}
-function shift(date,period,n){const d=new Date(date+'T12:00:00');if(period==='day')d.setDate(d.getDate()+n);if(period==='week')d.setDate(d.getDate()+7*n);if(period==='month')d.setMonth(d.getMonth()+n);if(period==='year')d.setFullYear(d.getFullYear()+n);return iso(d)}
-function startOf(date,period){const d=new Date(date+'T12:00:00');if(period==='week'){const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day)}if(period==='month')d.setDate(1);if(period==='year'){d.setMonth(0,1)}return iso(d)}
+function node(tag,attrs={},value=''){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(value!=='')n.textContent=value;return n}
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));if(name==='stats'){renderCompare();renderChart()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+function render(){el('dateLabel').textContent=fa.format(new Date(selected+'T12:00:00'));const ev=dayEvents(selected),done=doneIds(selected),rate=data.activities.length?Math.round(done.size/data.activities.length*100):0;el('dayCount').textContent=fmt(done.size)+' از '+fmt(data.activities.length);el('rate').textContent=fmt(rate)+'٪';el('ring').style.setProperty('--pct',rate+'%');el('doneCount').textContent=fmt(done.size);el('allCount').textContent=fmt(data.activities.length);
+ const tasks=el('tasks');tasks.innerHTML='';data.activities.forEach(a=>{const count=ev.filter(e=>e.activityId===a.id).length,row=node('div',{class:'task'});row.append(node('span',{class:'task-name'},a.name),node('small',{},count?fmt(count)+' ثبت':'انجام نشده'),node('span',{class:'done-mark'+(count?' done':'')},count?'✓':'○'));tasks.append(row)});
+ const sel=el('activitySelect');sel.innerHTML='';data.activities.forEach(a=>sel.append(node('option',{value:a.id},a.name)));if(!data.activities.length)sel.append(node('option',{value:''},'ابتدا فعالیت اضافه کن'));
+ const list=el('events');list.innerHTML='';el('eventCount').textContent=fmt(ev.length)+' ثبت';if(!ev.length)list.append(node('div',{class:'empty'},'برای این روز هنوز ثبتی وجود ندارد.'));ev.slice().sort((a,b)=>b.at.localeCompare(a.at)).forEach(e=>{const row=node('div',{class:'event'}),top=node('div',{class:'eventtop'});top.append(node('b',{},e.activityName));const del=node('button',{class:'danger'},'حذف');del.onclick=()=>{if(confirm('این ثبت حذف شود؟')){data.events=data.events.filter(x=>x.id!==e.id);save();render()}};top.append(del);row.append(top);const bits=[];if(e.amount!==null&&e.amount!=='')bits.push(e.amount+(e.unit?' '+e.unit:''));if(e.note)bits.push(e.note);row.append(node('div',{class:'eventmeta'},new Date(e.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+(bits.length?' · '+bits.join(' · '):'')));list.append(row)});
+ renderManage();renderCompare();syncNative()}
+function renderManage(){const m=el('manageList');m.innerHTML='';if(!data.activities.length)m.append(node('div',{class:'empty'},'هنوز فعالیتی اضافه نشده است.'));data.activities.forEach(a=>{const row=node('div',{class:'activityrow'});row.append(node('span',{},a.name),node('small',{},a.unit||'بدون واحد'));const edit=node('button',{},'ویرایش');edit.onclick=()=>{const name=prompt('نام فعالیت',a.name);if(name===null||!name.trim())return;const unit=prompt('واحد اصلی (اختیاری)',a.unit||'');a.name=name.trim();a.unit=(unit||'').trim();data.events.forEach(e=>{if(e.activityId===a.id)e.activityName=a.name});save();render()};const del=node('button',{class:'danger'},'حذف');del.onclick=()=>{if(confirm('فعالیت از فهرست آینده حذف شود؟ سوابق قبلی حفظ می‌شوند.')){data.activities=data.activities.filter(x=>x.id!==a.id);compared=compared.filter(x=>x!==a.id);save();render()}};row.append(edit,del);m.append(row)})}
+function move(n){const d=new Date(selected+'T12:00:00');d.setDate(d.getDate()+n);selected=iso(d);render()}el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+el('logBtn').onclick=()=>{const a=byId(el('activitySelect').value);if(!a)return toast('ابتدا یک فعالیت اضافه کن');const raw=el('amount').value;data.events.push({id:uid(),activityId:a.id,activityName:a.name,date:selected,at:new Date().toISOString(),amount:raw===''?null:Number(raw),unit:el('unit').value.trim()||a.unit||'',note:el('note').value.trim()});el('amount').value='';el('unit').value='';el('note').value='';save();render();toast('ثبت شد')};
+function addActivity(){const name=prompt('نام فعالیت جدید؟');if(!name||!name.trim())return;const unit=prompt('واحد اصلی اختیاری؛ مثلاً دقیقه یا صفحه','')||'';const a={id:uid(),name:name.trim(),unit:unit.trim()};data.activities.push(a);compared.push(a.id);compared=compared.slice(-4);save();render();el('activitySelect').value=a.id}el('addActivityBtn').onclick=addActivity;
+function renderCompare(){const box=el('compare');if(!box)return;box.innerHTML='';data.activities.forEach(a=>{const label=node('label',{class:'chip'}),cb=node('input',{type:'checkbox'});cb.checked=compared.includes(a.id);cb.onchange=()=>{if(cb.checked){if(compared.length>=4){cb.checked=false;toast('حداکثر چهار فعالیت');return}compared.push(a.id)}else compared=compared.filter(x=>x!==a.id);renderChart()};label.append(cb,node('span',{},a.name));box.append(label)})}
+function shift(date,p,n){const d=new Date(date+'T12:00:00');if(p==='day')d.setDate(d.getDate()+n);if(p==='week')d.setDate(d.getDate()+7*n);if(p==='month')d.setMonth(d.getMonth()+n);if(p==='year')d.setFullYear(d.getFullYear()+n);return iso(d)}
+function startOf(date,p){const d=new Date(date+'T12:00:00');if(p==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);if(p==='month')d.setDate(1);if(p==='year')d.setMonth(0,1);return iso(d)}
 function daysBetween(a,b){const out=[];let d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end&&out.length<370){out.push(iso(d));d.setDate(d.getDate()+1)}return out}
-function buckets(){const p=document.getElementById('period').value,n=Number(document.getElementById('range').value),end=startOf(selected,p),arr=[];for(let i=n-1;i>=0;i--){const start=shift(end,p,-i),next=shift(start,p,1),last=shift(next,'day',-1);arr.push({start,end:last,label:p==='day'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='week'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='month'?new Intl.DateTimeFormat('fa-IR',{month:'short',year:'2-digit'}).format(new Date(start+'T12:00:00')):new Intl.DateTimeFormat('fa-IR',{year:'numeric'}).format(new Date(start+'T12:00:00'))})}return arr}
-function renderChart(){
- const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d'),bs=buckets(),ids=compared.filter(id=>byId(id)),colors=['#8db7ff','#73d6a2','#f4bd70','#d6a4ff'];ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#101a2a';ctx.fillRect(0,0,canvas.width,canvas.height);
- const series=ids.map(id=>({id,name:byId(id).name,vals:bs.map(b=>{const days=daysBetween(b.start,b.end);return days.filter(day=>dayEvents(day).some(e=>e.activityId===id)).length})}));
- const max=Math.max(1,...series.flatMap(s=>s.vals)),left=32,bottom=canvas.height-28,top=18,w=canvas.width-left-12,h=bottom-top;
- ctx.strokeStyle='#29384f';ctx.lineWidth=1;for(let i=0;i<=4;i++){const y=bottom-h*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(canvas.width-10,y);ctx.stroke();ctx.fillStyle='#9aabc0';ctx.font='10px Tahoma';ctx.textAlign='right';ctx.fillText(String(Math.round(max*i/4)),left-6,y+3)}
- const step=w/Math.max(1,bs.length);series.forEach((s,si)=>{ctx.strokeStyle=colors[si];ctx.fillStyle=colors[si];ctx.lineWidth=2;ctx.beginPath();s.vals.forEach((v,i)=>{const x=left+step*(i+.5),y=bottom-h*v/max;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();s.vals.forEach((v,i)=>{const x=left+step*(i+.5),y=bottom-h*v/max;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()})});
- ctx.fillStyle='#9aabc0';ctx.font='9px Tahoma';ctx.textAlign='center';bs.forEach((b,i)=>{if(bs.length<=12||i%2===0)ctx.fillText(b.label,left+step*(i+.5),canvas.height-9)});
- const leg=document.getElementById('legend');leg.innerHTML='';series.forEach((s,i)=>leg.append(node('span',{},'● '+s.name)));
- const total=series.reduce((sum,s)=>sum+s.vals.reduce((a,b)=>a+b,0),0);const possible=series.length*bs.reduce((sum,b)=>sum+daysBetween(b.start,b.end).length,0);document.getElementById('periodTotal').textContent=total.toLocaleString('fa-IR');document.getElementById('periodRate').textContent=(possible?Math.round(total/possible*100):0).toLocaleString('fa-IR')+'٪';
-}
-document.getElementById('period').onchange=renderChart;document.getElementById('range').onchange=renderChart;
-document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='activity-journal-backup-v3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!valid(x))throw Error('invalid');if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;data=x;save();render();alert('پشتیبان بازیابی شد.')}catch(err){alert('فایل پشتیبان معتبر نسخه ۳ نیست.')}finally{e.target.value=''}};
-document.getElementById('reminderSettings').onclick=()=>{if(window.AndroidBridge&&AndroidBridge.openReminderSettings)AndroidBridge.openReminderSettings();else alert('تنظیم یادآوری در نسخه اندروید در دسترس است.')};
+function buckets(){const p=el('period').value,n=Number(el('range').value),end=startOf(selected,p),arr=[];for(let i=n-1;i>=0;i--){const start=shift(end,p,-i),next=shift(start,p,1),last=shift(next,'day',-1),label=p==='day'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='week'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='month'?new Intl.DateTimeFormat('fa-IR',{month:'short',year:'2-digit'}).format(new Date(start+'T12:00:00')):new Intl.DateTimeFormat('fa-IR',{year:'numeric'}).format(new Date(start+'T12:00:00'));arr.push({start,end:last,label})}return arr}
+function renderChart(){const canvas=el('chart');if(!canvas)return;const ctx=canvas.getContext('2d'),bs=buckets(),ids=compared.filter(id=>byId(id)),colors=['#e5b94f','#80c69b','#8bb7ed','#d58fd0'];ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0d1016';ctx.fillRect(0,0,canvas.width,canvas.height);const series=ids.map(id=>({id,name:byId(id).name,vals:bs.map(b=>daysBetween(b.start,b.end).filter(day=>dayEvents(day).some(e=>e.activityId===id)).length)}));const max=Math.max(1,...series.flatMap(s=>s.vals)),left=34,bottom=canvas.height-28,top=18,w=canvas.width-left-12,h=bottom-top;ctx.strokeStyle='#393329';for(let i=0;i<=4;i++){const y=bottom-h*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(canvas.width-10,y);ctx.stroke();ctx.fillStyle='#aaa49a';ctx.font='10px Tahoma';ctx.textAlign='right';ctx.fillText(fmt(Math.round(max*i/4)),left-6,y+3)}const step=w/Math.max(1,bs.length);series.forEach((s,si)=>{ctx.strokeStyle=colors[si];ctx.fillStyle=colors[si];ctx.lineWidth=2;ctx.beginPath();s.vals.forEach((v,i)=>{const x=left+step*(i+.5),y=bottom-h*v/max;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();s.vals.forEach((v,i)=>{const x=left+step*(i+.5),y=bottom-h*v/max;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()})});ctx.fillStyle='#aaa49a';ctx.font='9px Tahoma';ctx.textAlign='center';bs.forEach((b,i)=>{if(bs.length<=12||i%2===0)ctx.fillText(b.label,left+step*(i+.5),canvas.height-9)});const total=series.reduce((sum,s)=>sum+s.vals.reduce((a,b)=>a+b,0),0),possible=series.length*bs.reduce((sum,b)=>sum+daysBetween(b.start,b.end).length,0);el('periodTotal').textContent=fmt(total);el('periodRate').textContent=fmt(possible?Math.round(total/possible*100):0)+'٪'}
+el('period').onchange=renderChart;el('range').onchange=renderChart;
+el('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='activity-journal-backup-v3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+el('importBtn').onclick=()=>el('importFile').click();el('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!valid(x))throw Error('invalid');if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;data=x;save();render();toast('پشتیبان بازیابی شد')}catch(err){alert('فایل پشتیبان معتبر نسخه ۳ نیست.')}finally{e.target.value=''}};
+el('reminderSettings').onclick=()=>{if(window.AndroidBridge&&AndroidBridge.openReminderSettings)AndroidBridge.openReminderSettings();else alert('تنظیم یادآوری در نسخه اندروید در دسترس است.')};
 save();render();
 </script></body></html>
