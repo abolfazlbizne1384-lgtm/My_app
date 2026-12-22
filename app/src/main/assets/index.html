@@ -39,7 +39,7 @@ footer{text-align:center;color:#777166;font-size:11px;padding:18px}
  <div class="card"><h2>راهنما</h2><p class="muted">حذف یک فعالیت فقط آن را از فهرست آینده کنار می‌گذارد؛ سوابق قبلی آن در آمار و تاریخچه باقی می‌ماند.</p></div>
 </section>
 <section id="settings" class="screen">
- <div class="card"><div class="headrow"><h2>یادآوری و اعلان‌ها</h2><span style="color:var(--gold)">◷</span></div><div class="settingrow"><div><b>یادآوری روزانه</b><div class="muted">در ساعت انتخابی، فعالیت‌های باقی‌مانده یادآوری می‌شوند.</div></div><button class="primary" id="reminderSettings">تنظیم ساعت</button></div><div class="settingrow"><div><b>وضعیت یادآوری</b><div class="muted" id="reminderStatus">تنظیم از طریق دکمه بالا</div></div></div></div>
+ <div class="card"><div class="headrow"><h2>یادآوری و اعلان‌ها</h2><span style="color:var(--gold)">◷</span></div><div class="settingrow"><div><b>یادآوری روزانه</b><div class="muted">در ساعت انتخابی، فعالیت‌های باقی‌مانده یادآوری می‌شوند.</div></div><button class="primary" id="reminderSettings">تنظیم ساعت</button></div><div class="settingrow"><div><b>وضعیت یادآوری</b><div class="muted" id="reminderStatus">در حال بررسی وضعیت یادآوری…</div></div></div></div>
  <div class="card"><h2>پشتیبان‌گیری و بازیابی</h2><p class="muted">برای نگهداری سوابق، هر چند وقت یک‌بار خروجی پشتیبان بگیر.</p><div class="actions"><button id="exportBtn">ذخیره فایل پشتیبان</button><button id="importBtn">بازیابی اطلاعات</button><input type="file" id="importFile" accept="application/json" hidden></div></div>
  <div class="card"><h2>درباره برنامه</h2><div class="settingrow"><span class="muted">نام برنامه</span><b>ژورنال فعالیت‌ها</b></div><div class="settingrow"><span class="muted">نسخه داده‌ها</span><b>۳</b></div><div class="settingrow"><span class="muted">ذخیره‌سازی</span><b>روی همین دستگاه</b></div></div>
 </section>
@@ -67,7 +67,9 @@ const dayEvents=date=>data.events.filter(e=>e.date===date),doneIds=date=>new Set
 const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('fa-IR');
 function toast(t){const x=el('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));syncNative()}
-function syncNative(){try{const left=data.activities.filter(a=>!doneIds(today()).has(a.id)).length;if(window.AndroidBridge&&AndroidBridge.updatePendingCount)AndroidBridge.updatePendingCount(left)}catch(e){}}
+function refreshReminderStatus(){try{const s=window.AndroidBridge&&AndroidBridge.getReminderStatus?AndroidBridge.getReminderStatus():'در دسترس نیست';el('reminderStatus').textContent=s}catch(e){el('reminderStatus').textContent='وضعیت نامشخص'}}
+window.refreshReminderStatus=refreshReminderStatus;
+function syncNative(){try{const left=data.activities.filter(a=>!doneIds(today()).has(a.id)).length;if(window.AndroidBridge&&AndroidBridge.updatePendingCount)AndroidBridge.updatePendingCount(left);refreshReminderStatus()}catch(e){}}
 function node(tag,attrs={},value=''){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(value!=='')n.textContent=value;return n}
 function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));if(name==='stats'){renderCompare();renderChart()}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
