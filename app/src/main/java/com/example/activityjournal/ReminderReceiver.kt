@@ -44,7 +44,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
     companion object {
         const val REMINDER_CHANNEL_ID = "daily_activity_reminder"
-        const val STATUS_CHANNEL_ID = "activity_journal_status"
+        const val STATUS_CHANNEL_ID = "activity_journal_progress_v2"
 
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -70,13 +70,19 @@ class ReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val detail = if (pendingNames.isBlank()) "همه فعالیت‌های امروز انجام شده‌اند" else "باقی‌مانده: $pendingNames"
             val notification = NotificationCompat.Builder(context, STATUS_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_menu_today)
+                .setSmallIcon(R.drawable.ic_stat_progress)
                 .setContentTitle("پیشرفت امروز · $percent٪")
-                .setContentText("$done از $total فعالیت · $detail")
-                .setStyle(NotificationCompat.BigTextStyle().bigText("$done از $total فعالیت انجام شده‌اند. $detail"))
+                .setContentText("$done از $total فعالیت انجام شده")
+                .setStyle(NotificationCompat.InboxStyle().setBigContentTitle("پیشرفت امروز · $percent٪").setSummaryText("$done از $total فعالیت انجام شده").also { style ->
+                    if (pendingNames.isNotBlank()) pendingNames.split("،").take(6).forEach { style.addLine("باقی‌مانده: ${it.trim()}") }
+                    else style.addLine("همه فعالیت‌های امروز انجام شده‌اند")
+                })
                 .setProgress(100, percent, false)
                 .setContentIntent(contentIntent)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
+                .setAutoCancel(false)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
