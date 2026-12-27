@@ -58,6 +58,32 @@ class ReminderReceiver : BroadcastReceiver() {
             }
         }
 
+        fun updateProgressNotification(context: Context) {
+            createChannel(context)
+            val prefs = context.getSharedPreferences("reminder", Context.MODE_PRIVATE)
+            val done = prefs.getInt("progress_done", 0)
+            val total = prefs.getInt("progress_total", 0)
+            val percent = prefs.getInt("progress_percent", 0)
+            val pendingNames = prefs.getString("pending_names", "").orEmpty()
+            val openIntent = Intent(context, MainActivity::class.java)
+            val contentIntent = PendingIntent.getActivity(context, 4105, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val detail = if (pendingNames.isBlank()) "همه فعالیت‌های امروز انجام شده‌اند" else "باقی‌مانده: $pendingNames"
+            val notification = NotificationCompat.Builder(context, STATUS_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_menu_today)
+                .setContentTitle("پیشرفت امروز · $percent٪")
+                .setContentText("$done از $total فعالیت · $detail")
+                .setStyle(NotificationCompat.BigTextStyle().bigText("$done از $total فعالیت انجام شده‌اند. $detail"))
+                .setProgress(100, percent, false)
+                .setContentIntent(contentIntent)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
+            try { NotificationManagerCompat.from(context).notify(4101, notification) }
+            catch (_: SecurityException) { }
+        }
+
         fun updateStatusNotification(context: Context, pending: Int) {
             createChannel(context)
             val openAppIntent = Intent(context, MainActivity::class.java)
