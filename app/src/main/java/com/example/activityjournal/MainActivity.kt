@@ -47,7 +47,6 @@ class MainActivity : Activity() {
         }
         val pending = prefs.getInt("pending_count", -1)
         if (pending >= 0) {
-            ReminderReceiver.updateStatusNotification(this, pending)
             ReminderReceiver.updateProgressNotification(this)
         }
     }
@@ -58,7 +57,6 @@ class MainActivity : Activity() {
             val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
             val pending = prefs.getInt("pending_count", -1)
             if (pending >= 0) {
-            ReminderReceiver.updateStatusNotification(this, pending)
             ReminderReceiver.updateProgressNotification(this)
         }
             webView.evaluateJavascript("if(window.refreshReminderStatus)window.refreshReminderStatus();", null)
@@ -90,7 +88,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun updateDailyProgress(percent: Int, done: Int, total: Int, pendingNames: String) {
             val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
-            prefs.edit().putInt("progress_percent", percent.coerceIn(0, 100))
+            prefs.edit().putInt("pending_count", (total - done).coerceAtLeast(0))
+                .putInt("progress_percent", percent.coerceIn(0, 100))
                 .putInt("progress_done", done.coerceAtLeast(0))
                 .putInt("progress_total", total.coerceAtLeast(0))
                 .putString("pending_names", pendingNames.take(500)).apply()
@@ -102,7 +101,7 @@ class MainActivity : Activity() {
             val safeCount = count.coerceAtLeast(0)
             getSharedPreferences("reminder", MODE_PRIVATE).edit()
                 .putInt("pending_count", safeCount).apply()
-            runOnUiThread { ReminderReceiver.updateStatusNotification(this@MainActivity, safeCount) }
+
         }
     }
 
