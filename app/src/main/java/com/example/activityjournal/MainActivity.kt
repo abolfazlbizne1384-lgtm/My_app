@@ -82,6 +82,16 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun updateDailyProgress(percent: Int, done: Int, total: Int, pendingNames: String) {
+            val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
+            prefs.edit().putInt("progress_percent", percent.coerceIn(0, 100))
+                .putInt("progress_done", done.coerceAtLeast(0))
+                .putInt("progress_total", total.coerceAtLeast(0))
+                .putString("pending_names", pendingNames.take(500)).apply()
+            runOnUiThread { ReminderReceiver.updateProgressNotification(this@MainActivity) }
+        }
+
+        @JavascriptInterface
         fun updatePendingCount(count: Int) {
             val safeCount = count.coerceAtLeast(0)
             getSharedPreferences("reminder", MODE_PRIVATE).edit()
