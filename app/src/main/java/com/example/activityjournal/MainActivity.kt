@@ -46,7 +46,10 @@ class MainActivity : Activity() {
             ReminderScheduler.schedule(this, prefs.getInt("hour", 21), prefs.getInt("minute", 0))
         }
         val pending = prefs.getInt("pending_count", -1)
-        if (pending >= 0) ReminderReceiver.updateStatusNotification(this, pending)
+        if (pending >= 0) {
+            ReminderReceiver.updateStatusNotification(this, pending)
+            ReminderReceiver.updateProgressNotification(this)
+        }
     }
 
     override fun onResume() {
@@ -54,7 +57,10 @@ class MainActivity : Activity() {
         if (::webView.isInitialized) {
             val prefs = getSharedPreferences("reminder", MODE_PRIVATE)
             val pending = prefs.getInt("pending_count", -1)
-            if (pending >= 0) ReminderReceiver.updateStatusNotification(this, pending)
+            if (pending >= 0) {
+            ReminderReceiver.updateStatusNotification(this, pending)
+            ReminderReceiver.updateProgressNotification(this)
+        }
             webView.evaluateJavascript("if(window.refreshReminderStatus)window.refreshReminderStatus();", null)
         }
     }
