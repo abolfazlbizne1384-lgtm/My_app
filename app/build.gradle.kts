@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.activityjournal"
         minSdk = 23
         targetSdk = 35
-        versionCode = 5
-        versionName = "4.0"
+        versionCode = 6
+        versionName = "4.1"
     }
 
     compileOptions {
