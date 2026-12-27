@@ -19,7 +19,6 @@ class BootReceiver : BroadcastReceiver() {
         }
         val pending = prefs.getInt("pending_count", -1)
         if (pending >= 0) {
-            ReminderReceiver.updateStatusNotification(context, pending)
             ReminderReceiver.updateProgressNotification(context)
         }
     }
