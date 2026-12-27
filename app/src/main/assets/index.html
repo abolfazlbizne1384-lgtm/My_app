@@ -128,7 +128,7 @@ function daysBetween(a,b){const out=[];let d=new Date(a+'T12:00:00'),end=new Dat
 function buckets(){const p=el('period').value,n=Number(el('range').value),end=startOf(selected,p),arr=[];for(let i=n-1;i>=0;i--){const start=shift(end,p,-i),next=shift(start,p,1),last=shift(next,'day',-1),label=p==='day'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='week'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(new Date(start+'T12:00:00')):p==='month'?new Intl.DateTimeFormat('fa-IR',{month:'short',year:'2-digit'}).format(new Date(start+'T12:00:00')):new Intl.DateTimeFormat('fa-IR',{year:'numeric'}).format(new Date(start+'T12:00:00'));arr.push({start,end:last,label})}return arr}
 function renderChart(){
  const canvas=el('chart');if(!canvas)return;
- const ctx=canvas.getContext('2d'),bs=buckets(),ids=compared.filter(id=>byId(id)),colors=ids.map((_,i)=>['#e5b94f','#64c7b1','#8d9cf5','#e68b80','#b58ae5','#9bc66b','#e6a45f'][i%7]);
+ const ctx=canvas.getContext('2d'),bs=buckets(),ids=compared.filter(id=>byId(id)),palette=['#e5b94f','#64c7b1','#8d9cf5','#e68b80','#b58ae5','#9bc66b','#e6a45f'],colors=ids.map(id=>palette[Math.max(0,data.activities.findIndex(a=>a.id===id))%palette.length]);
  const series=ids.map(id=>({id,name:byId(id).name,vals:bs.map(b=>daysBetween(b.start,b.end).filter(day=>dayEvents(day).some(e=>e.activityId===id)).length)}));
  const left=48,right=16,top=20,bottom=canvas.height-38,w=canvas.width-left-right,h=bottom-top;
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0b0d12';ctx.fillRect(0,0,canvas.width,canvas.height);
